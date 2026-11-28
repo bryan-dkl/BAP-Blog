@@ -1,5 +1,5 @@
 ---
-title: "Intro animation (NIET KLAAR)"
+title: "Intro animation"
 date: 2026-11-27
 description: "Intro animation SFX + Timing"
 cover: "../../assets/blog/2026-11-27-intro-animation-niet-klaar/cover.webp"
