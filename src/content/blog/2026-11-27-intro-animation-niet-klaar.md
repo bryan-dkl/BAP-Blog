@@ -19,4 +19,4 @@ I realised when adding the SFX that lot's of things are still too fast or too sh
 
 ### Animation:
 
-<video src="../../media/2026-11-27-intro-animation-niet-klaar/mainvideo.mp4" controls playsinline></video>
+<video src="../../media/2026-11-27-intro-animation-niet-klaar/endintroanimation.mp4" controls playsinline></video>
