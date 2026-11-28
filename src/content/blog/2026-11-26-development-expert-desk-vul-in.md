@@ -1,7 +1,7 @@
 ---
 title: "Development Expert Desk 2"
 date: 2026-11-27
-description: "Expert desk consult with L"
+description: "Expert desk consult with Kaat"
 cover: "../../assets/blog/2026-11-26-development-expert-desk-vul-in/cover.jpg"
 pillars: ["development"]
 types: ["feedback"]
