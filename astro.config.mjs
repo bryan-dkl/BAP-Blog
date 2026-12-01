@@ -1,7 +1,26 @@
 // @ts-check
+import { existsSync } from 'node:fs';
 import { defineConfig, fontProviders } from 'astro/config';
 import blogEditor from './integrations/blog-editor.mjs';
 import rehypeImageWidth from './src/lib/rehype-image-width.mjs';
+
+function displayFont() {
+  const fallbacks = ['Arial Rounded MT Bold', 'system-ui', 'sans-serif'];
+  const file = ['woff2', 'woff', 'otf', 'ttf']
+    .flatMap((ext) => [`worktalk.${ext}`, `Worktalk.${ext}`, `WorkTalk.${ext}`])
+    .map((name) => `./src/assets/fonts/${name}`)
+    .find((path) => existsSync(path));
+  if (file) {
+    return {
+      provider: fontProviders.local(),
+      name: 'Worktalk',
+      cssVariable: '--font-display',
+      fallbacks,
+      options: { variants: [{ src: [file], weight: 400, style: 'normal' }] },
+    };
+  }
+  return { provider: fontProviders.google(), name: 'Bagel Fat One', cssVariable: '--font-display', fallbacks };
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,14 +38,20 @@ export default defineConfig({
     breakpoints: [480, 728, 1080, 1456], // 728px = width of the post column, 1456px = retina
   },
   // ---------- Fonts ----------
-  // Downloaded at build time and served from our own site (no requests to Google from visitors).
-  // Use it with <Font cssVariable="--font-display" /> in the page head and var(--font-display) in CSS.
+  // Titles use Worktalk. Put the font file in src/assets/fonts/ (worktalk.woff2, .woff, .otf or .ttf)
+  // and it's picked up automatically. Until then a similar Google font (Bagel Fat One) is used.
+  // Either way the font is served from our own site, and used in CSS as var(--font-display).
+  // Body text uses Nunito (var(--font-body)).
   fonts: [
+    displayFont(),
+    // Rounded body text that fits the game better than the system font.
     {
       provider: fontProviders.google(),
-      name: 'Bagel Fat One',
-      cssVariable: '--font-display',
-      fallbacks: ['Arial Rounded MT Bold', 'system-ui', 'sans-serif'],
+      name: 'Nunito',
+      cssVariable: '--font-body',
+      weights: [500, 700, 800],
+      styles: ['normal'],
+      fallbacks: ['ui-rounded', 'system-ui', 'sans-serif'],
     },
   ],
   markdown: {

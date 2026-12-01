@@ -32,7 +32,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
         <a href={baseUrl} class="back-link">← All posts</a>
         <a href={`${baseUrl}editor/?edit=${post.id}`} class="back-link">✎ Edit this post</a>
       </div>
-      <h1>{title} {draft && <span class="draft-badge">draft</span>}</h1>
+      <h1 class="title-outline">{title}</h1>
+      {draft && <span class="draft-badge">draft</span>}
       <p class="post__meta">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         {authors.length > 0 && <span> · by {authors.join(', ')}</span>}
@@ -50,7 +51,17 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
   </article>
 
   <nav class="post-nav" aria-label="More posts">
-    {older ? <a href={`${baseUrl}blog/${older.id}/`}>← {older.data.title}</a> : <span></span>}
-    {newer && <a href={`${baseUrl}blog/${newer.id}/`}>{newer.data.title} →</a>}
+    {older ? (
+      <a class="prev" href={`${baseUrl}blog/${older.id}/`}>
+        <small>← Previous post</small>
+        <span>{older.data.title}</span>
+      </a>
+    ) : <span></span>}
+    {newer && (
+      <a class="next" href={`${baseUrl}blog/${newer.id}/`}>
+        <small>Next post →</small>
+        <span>{newer.data.title}</span>
+      </a>
+    )}
   </nav>
 </BaseLayout>

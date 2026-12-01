@@ -1,6 +1,8 @@
 ---
+import { Font, Image } from 'astro:assets';
 import '../styles/global.css';
 import '../styles/editor.css'; // cover images, embeds and the /editor page
+import { FOODS, brandAsset } from '../lib/brand';
 
 interface Props {
   title?: string;
@@ -9,10 +11,11 @@ interface Props {
 }
 
 const siteTitle = 'BAP Blog';
-const { title, description = 'The making-of of our bachelor thesis.', noindex = false } = Astro.props;
+const { title, description = 'The making-of of Monster Run, our bachelor project.', noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${siteTitle}` : siteTitle;
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const logo = brandAsset('gulzilla-logo') ?? brandAsset('logo');
 ---
 
 <html lang="en">
@@ -23,14 +26,21 @@ const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.ur
     <link rel="icon" href={`${baseUrl}favicon.ico`} />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#28213F" />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{pageTitle}</title>
+    <!-- Fonts are self-hosted by Astro (see astro.config.mjs) -->
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" />
     <slot name="head" />
   </head>
   <body>
     <header class="site-header">
       <div class="container site-header__inner">
-        <a href={baseUrl} class="site-title">{siteTitle}</a>
+        <a href={baseUrl} class="site-title">
+          {logo ? <Image src={logo} alt="Gulzilla" width={400} /> : null}
+          <span>{siteTitle}</span>
+        </a>
         <nav aria-label="Main">
           <a href={baseUrl} aria-current={path === baseUrl ? 'page' : undefined}>Overview</a>
           <a href={`${baseUrl}team/`} aria-current={path.startsWith(`${baseUrl}team/`) ? 'page' : undefined}>Team</a>
@@ -43,8 +53,16 @@ const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.ur
       <slot />
     </main>
 
-    <footer class="site-footer container">
-      <p>Bachelor thesis · Howest</p>
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <p>Team 12 · Bachelor project for J.E.F · Howest</p>
+        <div class="food-strip" aria-hidden="true">
+          {FOODS.map((food) => {
+            const icon = brandAsset(food);
+            return icon && <Image src={icon} alt="" width={64} />;
+          })}
+        </div>
+      </div>
     </footer>
   </body>
 </html>

@@ -4,7 +4,7 @@ date: 2026-10-28
 description: "We had also already started reaching out to our coach and our client in day 1. We both got an answer."
 cover: "../../assets/blog/2026-10-28-reaching-out-to-clients/cover.png"
 pillars: ["ux"]
-types: ["meeting"]
+types: ["meeting", "client"]
 ---
 
 On day 1 we already reached out to our client and coach. Since we had planned the client call early (the same day at 17:00) so we did our best to develop a concept to show it to the client. We showed our progress and explained our first initial concept Monster Run. This is the feedback we received:

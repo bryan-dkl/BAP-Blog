@@ -3,7 +3,7 @@ title: "1st Coach Meet"
 date: 2026-10-29
 cover: "../../assets/blog/2026-10-29-1st-coach-meet/cover-2.jpg"
 pillars: ["development","ux","design"]
-types: ["meeting"]
+types: ["meeting", "coaching"]
 authors: ["Bryan","Alexander","Walid"]
 ---
 

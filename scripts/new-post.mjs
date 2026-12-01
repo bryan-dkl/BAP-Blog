@@ -4,7 +4,7 @@
 //
 // Keep these lists in sync with src/data/taxonomy.ts
 const PILLARS = ['development', 'ux', 'design'];
-const TYPES = ['experiment', 'research', 'feedback', 'meeting', 'milestone', 'reflection'];
+const TYPES = ['experiment', 'research', 'feedback', 'meeting', 'client', 'coaching', 'milestone', 'reflection'];
 
 import { createInterface } from 'node:readline/promises';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';

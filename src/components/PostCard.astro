@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Tags from './Tags.astro';
 import { formatDate, type Post } from '../lib/posts';
+import { PILLAR_FOOD, brandAsset } from '../lib/brand';
 
 interface Props {
   post: Post;
@@ -9,12 +10,41 @@ interface Props {
 
 const { post } = Astro.props;
 const { title, date, description, pillars, types, draft, cover } = post.data;
+const food = brandAsset(PILLAR_FOOD[pillars[0]]);
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+// Plain text used by the search on the overview: title, description, authors, tags and the post itself
+// (Markdown, images, links and HTML stripped), lowercased and without accents.
+const searchText = [
+  title,
+  description,
+  post.data.authors.join(' '),
+  pillars.join(' '),
+  types.join(' '),
+  (post.body ?? '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ') // images
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // links → their text
+    .replace(/<[^>]+>/g, ' ') // html
+    .replace(/[#>*_`~|-]+/g, ' '), // markdown symbols
+]
+  .join(' ')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/\s+/g, ' ')
+  .trim();
 ---
 
-<li class:list={['post-card', { 'post-card--cover': cover }]} data-pillars={pillars.join(' ')} data-types={types.join(' ')}>
-  <time datetime={date.toISOString()}>{formatDate(date)}</time>
-  <div>
+<li class="post-card" data-pillars={pillars.join(' ')} data-types={types.join(' ')} data-search={searchText}>
+  <div class="post-card__media">
+    {cover ? (
+      <Image src={cover} alt="" width={480} widths={[320, 480, 720]} sizes="(max-width: 640px) 100vw, 320px" loading="lazy" />
+    ) : (
+      food && <Image src={food} alt="" width={128} class="post-card__food" />
+    )}
+  </div>
+  <div class="post-card__body">
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
     <h3>
       <a href={`${baseUrl}blog/${post.id}/`}>{title}</a>
       {draft && <span class="draft-badge">draft</span>}
@@ -22,5 +52,4 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_UR
     {description && <p>{description}</p>}
     <Tags pillars={pillars} types={types} />
   </div>
-  {cover && <Image src={cover} alt="" width={240} class="post-card__thumb" loading="lazy" />}
 </li>

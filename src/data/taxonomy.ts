@@ -2,10 +2,11 @@
 // Add / rename pillars or post types here — the schema, filters and tags all read from this file.
 // (If you change the keys, also update the lists at the top of scripts/new-post.mjs.)
 
+// Pillar colours come from the game: green (pickle), pink (donut), orange (pizza).
 export const PILLARS = {
-  development: { label: 'Development', color: '#2f5fd0' },
-  ux: { label: 'UX', color: '#0b8a65' },
-  design: { label: 'Design', color: '#c4421a' },
+  development: { label: 'Development', color: '#6dbe45' },
+  ux: { label: 'UX', color: '#ec7bb2' },
+  design: { label: 'Design', color: '#f28a3d' },
 } as const;
 
 export const POST_TYPES = {
@@ -13,6 +14,8 @@ export const POST_TYPES = {
   research: { label: 'Research' },
   feedback: { label: 'Feedback' },
   meeting: { label: 'Meeting' },
+  client: { label: 'Client' },
+  coaching: { label: 'Coaching' },
   milestone: { label: 'Milestone' },
   reflection: { label: 'Reflection' },
 } as const;

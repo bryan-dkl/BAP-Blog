@@ -3,7 +3,7 @@ title: "2nd Call Client"
 date: 2026-11-02
 cover: "../../assets/blog/2026-11-10-2nd-client-call/cover.webp"
 pillars: ["development","ux","design"]
-types: ["feedback"]
+types: ["feedback", "client"]
 authors: ["Bryan","Alexander","Walid"]
 ---
 

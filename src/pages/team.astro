@@ -4,6 +4,7 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { MEMBERS, TEAM } from '../data/team';
+import { FOODS, brandAsset } from '../lib/brand';
 import setupSketch from '../assets/blog/2026-10-30-concept-pitch/screenshot-1794318080749.png';
 import monsterSketch from '../assets/blog/2026-11-01-character-design-sketching/cover.jpg';
 
@@ -33,17 +34,16 @@ const principles = [
 ---
 
 <BaseLayout title="Team" description={`${TEAM.name}: Walid, Bryan and Alexander, making ${TEAM.concept} for ${TEAM.client}.`}>
-  <link slot="head" rel="preconnect" href="https://fonts.googleapis.com" />
-  <link slot="head" rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" />
 
   <section class="hero">
-    <svg class="paw" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M14 14l4-10 4 12zM28 10l4-9 4 10zM42 14l4-10 4 12z" />
-      <ellipse cx="32" cy="40" rx="20" ry="18" />
-    </svg>
-    <p class="hero__eyebrow">Bachelor project for {TEAM.client}</p>
-    <h1>{TEAM.name}</h1>
+    <div class="hero__foods" aria-hidden="true">
+      {FOODS.map((food) => {
+        const icon = brandAsset(food);
+        return icon && <Image src={icon} alt="" width={96} />;
+      })}
+    </div>
+    <span class="pill">Bachelor project for {TEAM.client}</span>
+    <h1 class="title-outline">{TEAM.name}</h1>
     <p class="hero__text">
       We're Walid, Bryan and Alexander, three Howest students making <strong>{TEAM.concept}</strong>: a rhythm game
       where a group of players controls one big monster together. This blog is where we keep track of what we try,
@@ -85,7 +85,7 @@ const principles = [
   </section>
 
   <section class="block concept">
-    <h2 class="big-title">Monster Run</h2>
+    <h2 class="big-title title-outline">Monster Run</h2>
     <p class="tagline">You are the monster <span>(together)</span>!</p>
 
     <div class="concept__grid">
@@ -116,8 +116,8 @@ const principles = [
         sizes="(max-width: 760px) 100vw, 728px"
       />
       <figcaption>
-        The setup: a big screen with sound <span class="dot" style="background:#8DBE45"></span>, two paw pads
-        <span class="dot" style="background:#FF8A3D"></span> and two foot plates <span class="dot" style="background:#8CCBFF"></span>.
+        The setup: a big screen with sound <span class="dot" style="background:#6DBE45"></span>, two paw pads
+        <span class="dot" style="background:#F28A3D"></span> and two foot plates <span class="dot" style="background:#8CCBFF"></span>.
       </figcaption>
     </figure>
 
@@ -146,59 +146,50 @@ const principles = [
   </section>
 
   <p class="outro">
-    Want to see how it's going? <a href={baseUrl}>Read the blog</a>.
+    <a class="button button--green" href={baseUrl}>Read the blog →</a>
   </p>
 </BaseLayout>
 
 <style>
-  .hero,
-  .member,
-  .concept {
-    --ink: #2a2340;
-    --orange: #ff8a3d;
-    --green: #8dbe45;
-    --dark-green: #2e7d29;
-    --cream: #ffe9b8;
-    --display: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
-  }
+  /* Uses the shared tokens and fonts from global.css */
 
-  /* ---------- hero ---------- */
+  /* ---------- hero: green "level complete" panel ---------- */
   .hero {
     position: relative;
     overflow: hidden;
-    background: var(--orange);
+    background: var(--green);
     color: var(--ink);
-    border-radius: 28px;
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 0 var(--green-dark);
     padding: 2.5rem 2rem 2.25rem;
+    text-align: center;
+  }
+  .hero .pill {
+    background: var(--ink);
   }
   .hero h1 {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: clamp(3.25rem, 13vw, 6rem);
-    line-height: 0.9;
-    margin: 0.25rem 0 1.25rem;
-  }
-  .hero__eyebrow {
-    margin: 0;
-    font-weight: 600;
+    font-size: clamp(3.5rem, 13vw, 6.5rem);
+    margin: 1rem 0 1.25rem;
   }
   .hero__text {
-    max-width: 34rem;
-    font-size: 1.1rem;
-    margin: 0;
+    max-width: 36rem;
+    margin: 0 auto;
+    font-size: 1.15rem;
+    font-weight: 600;
   }
-  .paw {
-    position: absolute;
-    right: -0.5rem;
-    top: 1.25rem;
-    width: clamp(6rem, 22vw, 10rem);
-    fill: var(--ink);
-    opacity: 0.12;
-    transform: rotate(14deg);
+  .hero__foods {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .hero__foods img {
+    width: 3rem;
+    height: auto;
   }
 
   .block {
-    margin-top: 3.5rem;
+    margin-top: 4rem;
   }
 
   /* ---------- members ---------- */
@@ -207,15 +198,16 @@ const principles = [
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 2.5rem 1.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 2.5rem 2rem;
   }
   .member__photo {
     background: var(--member-color);
-    border-radius: 22px;
-    padding: 0.5rem;
+    border-radius: 24px;
+    padding: 0.55rem;
+    box-shadow: 0 6px 0 var(--ink);
     transform: rotate(-2deg);
-    max-width: 14rem;
+    max-width: 15rem;
   }
   .member:nth-child(2) .member__photo {
     transform: rotate(1.5deg);
@@ -229,50 +221,57 @@ const principles = [
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 16px;
+    border-radius: 18px;
   }
   .member h2 {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: 1.45rem;
-    line-height: 1.1;
-    margin: 1.1rem 0 0.15rem;
+    font-size: 1.7rem;
+    margin: 1.4rem 0 0.35rem;
   }
   .member__role {
-    margin: 0 0 0.6rem;
-    font-weight: 600;
-    color: var(--muted);
+    display: inline-block;
+    margin: 0 0 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--member-color);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 800;
   }
   .member p:last-child {
     margin: 0;
   }
   .split {
-    margin: 2.5rem 0 0;
+    margin: 3rem auto 0;
+    max-width: 44rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--lavender);
+    color: var(--ink);
     font-size: 1.05rem;
-    max-width: 40rem;
+    font-weight: 600;
   }
 
   /* ---------- concept ---------- */
+  .concept {
+    text-align: left;
+  }
   .big-title {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: clamp(2.5rem, 9vw, 4rem);
-    line-height: 0.95;
-    color: var(--dark-green);
-    margin: 0;
+    font-size: clamp(3rem, 10vw, 5rem);
+    color: var(--green);
   }
   .tagline {
-    font-size: 1.35rem;
-    font-weight: 700;
-    margin: 0.5rem 0 1.5rem;
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    line-height: 1.2;
+    margin: 0.75rem 0 1.75rem;
   }
   .tagline span {
     color: var(--orange);
   }
   .concept__grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 2rem;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 2.5rem;
     align-items: center;
   }
   .concept__text p:first-child {
@@ -285,99 +284,123 @@ const principles = [
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 14px;
+    border-radius: var(--radius);
   }
   figcaption {
-    font-size: 0.875rem;
+    font-size: 0.9rem;
+    font-weight: 700;
     color: var(--muted);
-    margin-top: 0.5rem;
+    margin-top: 0.6rem;
   }
   .tilted {
     transform: rotate(2deg);
-    background: #fff;
-    padding: 0.5rem 0.5rem 0.25rem;
-    border-radius: 18px;
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+    background: var(--white);
+    padding: 0.55rem 0.55rem 0.35rem;
+    border-radius: 22px;
+    box-shadow:
+      0 0 0 2px var(--lavender-dark),
+      0 8px 0 var(--lavender-dark);
   }
   .tilted figcaption {
-    color: #6b6b75;
+    color: var(--ink-soft);
     text-align: center;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 720px) {
     .concept__grid {
       grid-template-columns: 1fr;
     }
     .tilted {
-      max-width: 20rem;
+      max-width: 22rem;
     }
   }
   .setup {
-    margin-top: 2.5rem;
+    margin-top: 3rem;
+  }
+  .setup img {
+    border: 10px solid var(--green-light);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 0 var(--green-dark);
   }
   .dot {
     display: inline-block;
-    width: 0.7rem;
-    height: 0.7rem;
+    width: 0.75rem;
+    height: 0.75rem;
     border-radius: 50%;
     vertical-align: -0.05rem;
   }
 
+  /* story: dark "game over" style panel */
   .story {
-    margin-top: 2.5rem;
-    background: var(--cream);
-    color: var(--ink);
-    border-radius: 24px;
-    padding: 1.75rem 2rem;
+    margin-top: 3rem;
+    background: var(--ink);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 0 #1a1530;
+    padding: 2rem 2.25rem;
   }
   .story h3 {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: 1.6rem;
-    color: var(--dark-green);
-    margin: 0 0 0.75rem;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    color: var(--green);
+    margin: 0 0 1rem;
   }
   .story p {
     margin: 0;
   }
   .story__note {
-    margin-top: 1rem !important;
-    font-size: 0.925rem;
-    opacity: 0.75;
+    margin-top: 1.25rem !important;
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: #3b3259;
+    font-size: 0.95rem;
   }
 
   .small-title {
-    font-family: var(--display);
-    font-weight: 400;
-    font-size: 1.6rem;
-    color: var(--dark-green);
-    margin: 2.75rem 0 0.75rem;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    margin: 3.5rem 0 1rem;
   }
   .principles {
+    list-style: none;
     margin: 0;
-    padding-left: 1.4rem;
+    padding: 0;
     display: grid;
-    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    counter-reset: principle;
   }
-  .principles li::marker {
-    font-weight: 700;
-    color: var(--orange);
+  .principles li {
+    counter-increment: principle;
+    position: relative;
+    padding: 1.1rem 1.2rem 1.2rem 3.6rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow:
+      0 0 0 2px var(--border),
+      0 6px 0 var(--border);
+  }
+  .principles li::before {
+    content: counter(principle);
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.05rem;
   }
 
   .outro {
-    margin-top: 3.5rem;
-    font-size: 1.1rem;
+    margin-top: 4rem;
+    text-align: center;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .big-title,
-    .small-title {
-      color: var(--green);
-    }
-  }
   @media (max-width: 560px) {
     .hero {
       padding: 2rem 1.25rem 1.75rem;
-      border-radius: 22px;
     }
     .story {
       padding: 1.5rem 1.25rem;

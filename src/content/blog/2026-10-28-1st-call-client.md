@@ -4,7 +4,7 @@ date: 2026-10-28
 description: "Introducing ourselves and explaining our first concept"
 cover: "../../assets/blog/2026-10-28-1st-call-client/cover.webp"
 pillars: ["development","ux","design"]
-types: ["feedback"]
+types: ["feedback", "client"]
 authors: ["Bryan","Alexander","Walid"]
 ---
 

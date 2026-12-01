@@ -2,18 +2,20 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FilterBar from '../components/FilterBar.astro';
 import PostCard from '../components/PostCard.astro';
+import { Image } from 'astro:assets';
 import { getPosts, groupByMonth } from '../lib/posts';
+import { brandAsset } from '../lib/brand';
 
 const posts = await getPosts();
 const months = groupByMonth(posts);
+const gameOver = brandAsset('gulzilla-game-over'); // optional illustration for "no results"
 ---
 
 <BaseLayout>
   <section class="intro">
-    <h1>Our bachelor thesis, step by step</h1>
-    <p>
-      A chronological log of everything we build, test and learn — across development, UX and design.
-    </p>
+    <span class="pill">Team 12 · Monster Run</span>
+    <h1 class="title-outline">Our BAP, step by step!</h1>
+    <p>Everything we build, test and learn while making Monster Run.</p>
   </section>
 
   <FilterBar />
@@ -21,7 +23,7 @@ const months = groupByMonth(posts);
   <div class="timeline">
     {months.map(({ label, posts }) => (
       <section class="timeline__month" data-month>
-        <h2>{label}</h2>
+        <h2><span>{label}</span></h2>
         <ul class="post-list">
           {posts.map((post) => <PostCard post={post} />)}
         </ul>
@@ -29,7 +31,10 @@ const months = groupByMonth(posts);
     ))}
   </div>
 
-  <p class="empty" id="empty-state" hidden>No posts match these filters.</p>
+  <div class="empty" id="empty-state" hidden>
+    {gameOver && <Image src={gameOver} alt="" width={384} />}
+    Game over! No posts match your search or filters.
+  </div>
   {posts.length === 0 && <p class="empty">No posts yet.</p>}
 </BaseLayout>
 
@@ -40,6 +45,16 @@ const months = groupByMonth(posts);
   const count = document.getElementById('filter-count')!;
   const clear = document.getElementById('filter-clear')!;
   const empty = document.getElementById('empty-state')!;
+  const search = document.getElementById('post-search') as HTMLInputElement;
+
+  /** Lowercase, no accents, no Markdown symbols: the same as the data-search text on each card. */
+  const normalize = (text: string) =>
+    text
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[#>*_`~|-]+/g, ' ')
+      .toLowerCase()
+      .trim();
 
   function selected(group: string): string[] {
     return buttons
@@ -50,6 +65,7 @@ const months = groupByMonth(posts);
   function apply() {
     const pillars = selected('pillar');
     const types = selected('type');
+    const words = normalize(search.value).split(/\s+/).filter(Boolean);
     let visible = 0;
 
     for (const card of cards) {
@@ -57,7 +73,9 @@ const months = groupByMonth(posts);
       const cardTypes = (card.dataset.types ?? '').split(' ').filter(Boolean);
       const matchPillar = pillars.length === 0 || pillars.some((p) => cardPillars.includes(p));
       const matchType = types.length === 0 || types.some((t) => cardTypes.includes(t));
-      card.hidden = !(matchPillar && matchType);
+      const text = card.dataset.search ?? '';
+      const matchSearch = words.every((word) => text.includes(word));
+      card.hidden = !(matchPillar && matchType && matchSearch);
       if (!card.hidden) visible++;
     }
 
@@ -66,7 +84,7 @@ const months = groupByMonth(posts);
       month.hidden = !month.querySelector('.post-card:not([hidden])');
     }
 
-    const filtering = pillars.length > 0 || types.length > 0;
+    const filtering = pillars.length > 0 || types.length > 0 || words.length > 0;
     count.textContent = filtering ? `${visible} of ${cards.length} posts` : `${cards.length} posts`;
     clear.hidden = !filtering;
     empty.hidden = visible > 0 || cards.length === 0;
@@ -75,12 +93,21 @@ const months = groupByMonth(posts);
     const params = new URLSearchParams();
     if (pillars.length) params.set('pillar', pillars.join(','));
     if (types.length) params.set('type', types.join(','));
+    if (search.value.trim()) params.set('q', search.value.trim());
     const query = params.toString();
     history.replaceState(null, '', query ? `?${query}` : location.pathname);
   }
 
-  // Restore filters from the URL (e.g. /?pillar=ux,design&type=meeting).
+  // Restore filters from the URL (e.g. /?pillar=ux,design&type=meeting&q=tutorial).
   const params = new URLSearchParams(location.search);
+  search.value = params.get('q') ?? '';
+  search.addEventListener('input', apply);
+  search.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && search.value) {
+      search.value = '';
+      apply();
+    }
+  });
   for (const button of buttons) {
     const values = params.get(button.dataset.filter!)?.split(',') ?? [];
     button.setAttribute('aria-pressed', String(values.includes(button.dataset.value!)));
@@ -92,6 +119,7 @@ const months = groupByMonth(posts);
 
   clear.addEventListener('click', () => {
     buttons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    search.value = '';
     apply();
   });
 

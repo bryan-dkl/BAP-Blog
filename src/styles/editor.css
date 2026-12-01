@@ -1,37 +1,6 @@
 
-/* ---------- Cover images & media in posts ---------- */
-.post__top {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.post__cover {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  margin-bottom: 2rem;
-}
-.post-card--cover {
-  grid-template-columns: 8.5rem 1fr 7.5rem;
-}
-.post-card__thumb {
-  width: 7.5rem;
-  height: 5.5rem;
-  object-fit: cover;
-  border-radius: 8px;
-}
-@media (max-width: 560px) {
-  .post-card--cover {
-    grid-template-columns: 1fr;
-  }
-  .post-card__thumb {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    order: -1;
-  }
-}
+/* ---------- Media in posts (video, embeds) ---------- */
+/* Cards, covers and the post layout are styled in global.css. */
 .prose video,
 .prose audio {
   width: 100%;
@@ -233,4 +202,48 @@
 }
 .form-status a {
   color: inherit;
+}
+
+/* ---------- Editor: Monster Run style ---------- */
+.editor-head h1,
+.connect h1 {
+  font-size: clamp(2.2rem, 6vw, 3.25rem);
+}
+.editor-pick select,
+.post-form input[type='file'] {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.6rem;
+  font-weight: 600;
+}
+.toolbar {
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 0.45rem;
+}
+.toolbar button {
+  font-weight: 700;
+  border-radius: 10px;
+}
+.toolbar button:hover {
+  background: var(--lavender);
+  color: var(--ink);
+  border-color: transparent;
+}
+.prose .embed iframe {
+  border: 0;
+  box-shadow:
+    0 0 0 2px var(--border),
+    0 6px 0 var(--border);
+}
+.token-help {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+}
+.form-status[data-kind='ok'] {
+  color: var(--green-dark);
+  font-weight: 700;
+}
+.form-status[data-kind='error'] {
+  font-weight: 700;
 }

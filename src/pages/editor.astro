@@ -28,7 +28,7 @@ const repoUrl = `https://github.com/${GITHUB.owner}/${GITHUB.repo}`;
   >
     <!-- Step 1 (live site only): connect with a GitHub token -->
     <section class="connect" id="connect" hidden>
-      <h1>Write a post</h1>
+      <h1 class="title-outline">Write a post</h1>
       <p>
         New posts are saved straight to the
         <a href={repoUrl} target="_blank" rel="noopener">{GITHUB.owner}/{GITHUB.repo}</a> repository, which then
@@ -76,7 +76,7 @@ const repoUrl = `https://github.com/${GITHUB.owner}/${GITHUB.repo}`;
     <!-- Step 2: the editor -->
     <div id="workspace" hidden>
       <div class="editor-head">
-        <h1 id="editor-title">New post</h1>
+        <h1 id="editor-title" class="title-outline">New post</h1>
         <label class="editor-pick">
           <span class="muted">Edit an existing post</span>
           <select id="post-picker">
