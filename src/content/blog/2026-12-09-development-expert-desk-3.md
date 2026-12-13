@@ -2,6 +2,7 @@
 title: "development expert desk 3"
 date: 2026-12-09
 description: "Feedback moment dev with Kaat Clinkemaille"
+cover: "../../assets/blog/2026-12-09-development-expert-desk-3/cover.jpg"
 pillars: ["development"]
 types: ["feedback"]
 authors: ["Bryan"]
