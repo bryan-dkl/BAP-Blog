@@ -15,7 +15,7 @@ export interface Member {
 export const TEAM = {
   name: 'Team 12',
   client: 'J.E.F',
-  concept: 'Monster Run',
+  concept: 'Gulzilla',
 };
 
 export const MEMBERS: Member[] = [

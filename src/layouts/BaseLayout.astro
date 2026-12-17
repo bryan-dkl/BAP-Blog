@@ -11,7 +11,7 @@ interface Props {
 }
 
 const siteTitle = 'BAP Blog';
-const { title, description = 'The making-of of Monster Run, our bachelor project.', noindex = false } = Astro.props;
+const { title, description = 'The making-of of Gulzilla, our bachelor project.', noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${siteTitle}` : siteTitle;
 const baseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;

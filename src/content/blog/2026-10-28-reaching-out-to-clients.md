@@ -7,7 +7,7 @@ pillars: ["ux"]
 types: ["meeting", "client"]
 ---
 
-On day 1 we already reached out to our client and coach. Since we had planned the client call early (the same day at 17:00) so we did our best to develop a concept to show it to the client. We showed our progress and explained our first initial concept Monster Run. This is the feedback we received:
+On day 1 we already reached out to our client and coach. Since we had planned the client call early (the same day at 17:00) so we did our best to develop a concept to show it to the client. We showed our progress and explained our first initial concept Gulzilla. This is the feedback we received:
 
 Tof dat je kan samenwerken en met 2 of 4
 Zou oke zijn en past volledig in de lijn dat verwacht wordt
