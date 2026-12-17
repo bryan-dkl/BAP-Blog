@@ -21,6 +21,23 @@ const MAX_FILE_MB = 90; // GitHub refuses files over 100 MB
 const MAX_IMAGE_SIDE = 2400; // px — bigger pictures are scaled down before uploading
 const RECOMPRESS_ABOVE = 1.5 * 1024 * 1024; // re-encode pictures above 1.5 MB even if they're not too big
 
+/** Draws a decoded picture onto a canvas (max MAX_IMAGE_SIDE) and encodes it as WebP, or JPEG as fallback. */
+async function encodeBitmap(bitmap, name, { allowJpeg }) {
+  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const encode = (type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+  let blob = await encode('image/webp', 0.88);
+  // Browsers that can't make WebP (older Safari) give PNG instead; use JPEG where that's fine (no transparency needed).
+  if (blob?.type !== 'image/webp') blob = allowJpeg ? await encode('image/jpeg', 0.88) : null;
+  if (!blob) return null;
+  const stem = name.replace(/\.[^.]+$/, '');
+  return new File([blob], `${stem}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: blob.type });
+}
+
 /**
  * Makes big pictures smaller before they're uploaded (keeps the repo and the build light).
  * The site itself is optimised again by Astro at build time; this only avoids storing 6 MB screenshots.
@@ -34,23 +51,45 @@ async function optimizeImage(file) {
   } catch {
     return file;
   }
-  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
-  if (scale === 1 && file.size < RECOMPRESS_ABOVE) {
+  if (Math.max(bitmap.width, bitmap.height) <= MAX_IMAGE_SIDE && file.size < RECOMPRESS_ABOVE) {
     bitmap.close();
     return file;
   }
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const encode = (type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
-  let blob = await encode('image/webp', 0.88);
-  // Browsers that can't make WebP (older Safari) fall back to PNG; then only JPEG → JPEG is worth it.
-  if (blob?.type !== 'image/webp') blob = /jpe?g/.test(extension(file.name)) ? await encode('image/jpeg', 0.88) : null;
-  if (!blob || blob.size >= file.size) return file;
-  const stem = file.name.replace(/\.[^.]+$/, '');
-  return new File([blob], `${stem}.${blob.type === 'image/webp' ? 'webp' : 'jpg'}`, { type: blob.type });
+  const result = await encodeBitmap(bitmap, file.name, { allowJpeg: /jpe?g/.test(extension(file.name)) });
+  return result && result.size < file.size ? result : file;
+}
+
+// iPhone photos are often HEIC, sometimes even with a .jpg name. Astro can't build HEIC, so we look at the
+// file's content (not its name) and convert it. Safari can decode HEIC; Chrome and Firefox usually can't.
+const HEIC_BRANDS = ['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'mif1', 'msf1'];
+
+async function isHeic(file) {
+  if (/\.(heic|heif)$/i.test(file.name) || /image\/hei[cf]/i.test(file.type)) return true;
+  const head = String.fromCharCode(...new Uint8Array(await file.slice(0, 12).arrayBuffer()));
+  return head.slice(4, 8) === 'ftyp' && HEIC_BRANDS.includes(head.slice(8, 12));
+}
+
+function unsupportedPicture(file) {
+  return `"${file.name}" isn't a supported picture format (use jpg, png, webp, gif, avif or svg).`;
+}
+
+/** Checks and prepares a picture for upload: converts HEIC, shrinks big pictures. Throws an EditorError when it can't be used. */
+async function prepareImage(file) {
+  if (await isHeic(file)) {
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch {
+      throw new EditorError(
+        `"${file.name}" is an iPhone HEIC photo and this browser can't convert it. Use the editor in Safari, or export the photo as JPG first (Photos → File → Export).`,
+      );
+    }
+    const converted = await encodeBitmap(bitmap, file.name, { allowJpeg: true });
+    if (!converted) throw new EditorError(`Couldn't convert "${file.name}". Export it as JPG first and try again.`);
+    return converted;
+  }
+  if (!isImage(file.name)) throw new EditorError(unsupportedPicture(file));
+  return optimizeImage(file);
 }
 
 const storage = {
@@ -249,19 +288,27 @@ export function initEditor(root) {
     coverPreview.hidden = false;
   }
 
-  coverInput.addEventListener('change', () => {
+  let preparedCover = null; // the cover after HEIC conversion / shrinking
+
+  coverInput.addEventListener('change', async () => {
     const file = coverInput.files?.[0];
+    preparedCover = null;
     if (!file) return;
-    if (!isImage(file.name)) {
+    try {
+      setStatus('Optimising picture…');
+      preparedCover = await prepareImage(file);
+      setStatus('');
+    } catch (error) {
       coverInput.value = '';
-      return setStatus(unsupportedMessage(file), 'error');
+      return setStatus(error.message, 'error');
     }
     input('removeCover').value = '';
-    showCover(URL.createObjectURL(file));
+    showCover(URL.createObjectURL(preparedCover));
   });
 
   $('#cover-remove').addEventListener('click', () => {
     coverInput.value = '';
+    preparedCover = null;
     coverPreview.hidden = true;
     coverImg.removeAttribute('src');
     input('removeCover').value = 'true';
@@ -327,22 +374,24 @@ export function initEditor(root) {
 
   // ---------- uploads ----------
 
-  function unsupportedMessage(file) {
-    return /\.(heic|heif)$/i.test(file.name)
-      ? `"${file.name}" is an iPhone HEIC photo — export it as JPG first (Photos → File → Export).`
-      : `"${file.name}" isn't a supported picture format (use jpg, png, webp, gif, avif or svg).`;
-  }
-
   async function addFiles(fileList, onlyImages = false) {
     const files = [...fileList];
-    if (files.some((f) => isImage(f.name))) setStatus('Optimising pictures…');
+    const looksLikePicture = (f) => isImage(f.name) || f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name);
+    if (files.some(looksLikePicture)) setStatus('Optimising pictures…');
     for (const original of files) {
-      const file = isImage(original.name) ? await optimizeImage(original) : original;
-      const image = isImage(file.name);
-      if (!image && (onlyImages || file.type.startsWith('image/'))) {
-        setStatus(unsupportedMessage(file), 'error');
+      let file = original;
+      if (looksLikePicture(original)) {
+        try {
+          file = await prepareImage(original);
+        } catch (error) {
+          setStatus(error.message, 'error');
+          continue;
+        }
+      } else if (onlyImages || (await isHeic(original))) {
+        setStatus(unsupportedPicture(original), 'error');
         continue;
       }
+      const image = isImage(file.name);
       if (file.size > MAX_FILE_MB * 1024 * 1024) {
         setStatus(`"${file.name}" is too big (max ${MAX_FILE_MB} MB). Upload big videos to YouTube and use Embed instead.`, 'error');
         continue;
@@ -476,6 +525,7 @@ export function initEditor(root) {
       input('id').value = id;
       input('removeCover').value = '';
       coverInput.value = '';
+      preparedCover = null;
       editId = id;
       $('#editor-title').textContent = 'Edit post';
       history.replaceState(null, '', `?${new URLSearchParams({ ...(mode === 'github' && root.dataset.mode !== 'github' ? { mode: 'github' } : {}), edit: id })}`);
@@ -553,7 +603,7 @@ export function initEditor(root) {
     if (missing) throw new EditorError(`"${missing[0]}" is used in the text but that file isn't attached anymore.`);
 
     let cover = existing.cover;
-    const coverFile = coverInput.files?.[0] ? await optimizeImage(coverInput.files[0]) : null;
+    const coverFile = preparedCover;
     if (coverFile) cover = store(coverFile, `cover.${extension(coverFile.name)}`);
     else if (field('removeCover') === 'true') cover = undefined;
 
